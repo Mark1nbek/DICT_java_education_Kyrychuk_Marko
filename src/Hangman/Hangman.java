@@ -1,8 +1,10 @@
 package Hangman;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Random;
 import java.util.Scanner;
+import java.util.Set;
 
 public class Hangman {
     public static void main(String[] args) {
@@ -10,6 +12,7 @@ public class Hangman {
         String secret = words[new Random().nextInt(words.length)];
         char[] hidden = new char[secret.length()];
         Arrays.fill(hidden, '-');
+        Set<Character> tried = new HashSet<>();
         Scanner scanner = new Scanner(System.in);
         int lives = 8;
 
@@ -19,29 +22,34 @@ public class Hangman {
             System.out.println(new String(hidden));
             System.out.print("Input a letter: ");
             String input = scanner.nextLine();
-            if (input.isEmpty()) {
+
+            if (input.length() != 1) {
+                System.out.println("You should input a single letter");
                 continue;
             }
             char letter = input.charAt(0);
-            boolean inWord = secret.indexOf(letter) >= 0;
-            boolean opened = false;
+            if (letter < 'a' || letter > 'z') {
+                System.out.println("Please enter a lowercase English letter");
+                continue;
+            }
+            if (!tried.add(letter)) {
+                System.out.println("You've already guessed this letter");
+                continue;
+            }
+
+            boolean found = false;
             for (int i = 0; i < secret.length(); i++) {
-                if (secret.charAt(i) == letter && hidden[i] == '-') {
+                if (secret.charAt(i) == letter) {
                     hidden[i] = letter;
-                    opened = true;
+                    found = true;
                 }
             }
-            if (!inWord) {
+            if (!found) {
                 System.out.println("That letter doesn't appear in the word");
-                lives--;
-            } else if (!opened) {
-                System.out.println("No improvements");
                 lives--;
             }
             if (new String(hidden).equals(secret)) {
-                System.out.println();
-                System.out.println(secret);
-                System.out.println("You guessed the word!");
+                System.out.println("You guessed the word " + secret + "!");
                 System.out.println("You survived!");
                 return;
             }
