@@ -1,11 +1,13 @@
 package Hangman;
 
+import java.util.Random;
 import java.util.Scanner;
 
 public class Hangman {
     public static void main(String[] args) {
+        String[] words = {"python", "java", "javascript", "kotlin"};
+        String secret = words[new Random().nextInt(words.length)];
         Scanner scanner = new Scanner(System.in);
-        String secret = "java";
 
         System.out.println("HANGMAN");
         System.out.print("Guess the word: ");
