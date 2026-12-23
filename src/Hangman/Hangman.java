@@ -7,16 +7,31 @@ import java.util.Scanner;
 import java.util.Set;
 
 public class Hangman {
+    private static final String[] WORDS = {"python", "java", "javascript", "kotlin"};
+    private static final Random RANDOM = new Random();
+
     public static void main(String[] args) {
-        String[] words = {"python", "java", "javascript", "kotlin"};
-        String secret = words[new Random().nextInt(words.length)];
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("HANGMAN");
+
+        while (true) {
+            System.out.print("Type \"play\" to play the game, \"exit\" to quit: ");
+            String cmd = scanner.nextLine().trim();
+            if (cmd.equals("play")) {
+                playRound(scanner);
+            } else if (cmd.equals("exit")) {
+                break;
+            }
+        }
+    }
+
+    private static void playRound(Scanner scanner) {
+        String secret = WORDS[RANDOM.nextInt(WORDS.length)];
         char[] hidden = new char[secret.length()];
         Arrays.fill(hidden, '-');
         Set<Character> tried = new HashSet<>();
-        Scanner scanner = new Scanner(System.in);
         int lives = 8;
 
-        System.out.println("HANGMAN");
         while (lives > 0) {
             System.out.println();
             System.out.println(new String(hidden));
