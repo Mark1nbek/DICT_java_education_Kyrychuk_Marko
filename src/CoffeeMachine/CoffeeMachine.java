@@ -11,17 +11,20 @@ public class CoffeeMachine {
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        printState();
-        System.out.println("Write action (buy, fill, take):");
-        String action = scanner.next();
-
-        switch (action) {
-            case "buy" -> buy(scanner);
-            case "fill" -> fill(scanner);
-            case "take" -> take();
-            default -> { }
+        while (true) {
+            System.out.println("Write action (buy, fill, take, remaining, exit):");
+            String action = scanner.next();
+            if (action.equals("exit")) {
+                break;
+            }
+            switch (action) {
+                case "buy" -> buy(scanner);
+                case "fill" -> fill(scanner);
+                case "take" -> take();
+                case "remaining" -> printState();
+                default -> { }
+            }
         }
-        printState();
     }
 
     static void printState() {
@@ -34,36 +37,44 @@ public class CoffeeMachine {
     }
 
     static void buy(Scanner scanner) {
-        System.out.println("What do you want to buy? 1 - espresso, 2 - latte, 3 - cappuccino:");
-        int choice = scanner.nextInt();
-        if (choice == 1) {
-            water -= 250;
-            beans -= 16;
+        System.out.println("What do you want to buy? 1 - espresso, 2 - latte, 3 - cappuccino, back - to main menu:");
+        String choice = scanner.next();
+        switch (choice) {
+            case "1" -> makeCoffee(250, 0, 16, 4);
+            case "2" -> makeCoffee(350, 75, 20, 7);
+            case "3" -> makeCoffee(200, 100, 12, 6);
+            case "back" -> { }
+            default -> { }
+        }
+    }
+
+    static void makeCoffee(int reqWater, int reqMilk, int reqBeans, int price) {
+        if (water < reqWater) {
+            System.out.println("Sorry, not enough water!");
+        } else if (milk < reqMilk) {
+            System.out.println("Sorry, not enough milk!");
+        } else if (beans < reqBeans) {
+            System.out.println("Sorry, not enough coffee beans!");
+        } else if (cups < 1) {
+            System.out.println("Sorry, not enough disposable cups!");
+        } else {
+            System.out.println("I have enough resources, making you a coffee!");
+            water -= reqWater;
+            milk -= reqMilk;
+            beans -= reqBeans;
             cups--;
-            money += 4;
-        } else if (choice == 2) {
-            water -= 350;
-            milk -= 75;
-            beans -= 20;
-            cups--;
-            money += 7;
-        } else if (choice == 3) {
-            water -= 200;
-            milk -= 100;
-            beans -= 12;
-            cups--;
-            money += 6;
+            money += price;
         }
     }
 
     static void fill(Scanner scanner) {
-        System.out.println("Write how many ml of water you want to add:");
+        System.out.println("Write how many ml of water do you want to add:");
         water += scanner.nextInt();
-        System.out.println("Write how many ml of milk you want to add:");
+        System.out.println("Write how many ml of milk do you want to add:");
         milk += scanner.nextInt();
-        System.out.println("Write how many grams of coffee beans you want to add:");
+        System.out.println("Write how many grams of coffee beans do you want to add:");
         beans += scanner.nextInt();
-        System.out.println("Write how many disposable coffee cups you want to add:");
+        System.out.println("Write how many disposable cups of coffee do you want to add:");
         cups += scanner.nextInt();
     }
 
