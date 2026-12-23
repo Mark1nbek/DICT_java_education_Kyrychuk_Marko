@@ -9,11 +9,39 @@ public class TicTacToe {
         String cells = scanner.nextLine();
         char[][] grid = new char[3][3];
         for (int i = 0; i < 9; i++) {
-            grid[i / 3][i % 3] = cells.charAt(i);
+            char ch = cells.charAt(i);
+            grid[i / 3][i % 3] = ch == '_' ? ' ' : ch;
         }
 
         printGrid(grid);
-        System.out.println(analyze(grid));
+        while (true) {
+            System.out.print("Enter the coordinates: ");
+            String[] parts = scanner.nextLine().trim().split("\\s+");
+            if (parts.length != 2) {
+                System.out.println("You should enter numbers!");
+                continue;
+            }
+            int row;
+            int col;
+            try {
+                row = Integer.parseInt(parts[0]);
+                col = Integer.parseInt(parts[1]);
+            } catch (NumberFormatException e) {
+                System.out.println("You should enter numbers!");
+                continue;
+            }
+            if (row < 1 || row > 3 || col < 1 || col > 3) {
+                System.out.println("Coordinates should be from 1 to 3!");
+                continue;
+            }
+            if (grid[row - 1][col - 1] != ' ') {
+                System.out.println("This cell is occupied! Choose another one!");
+                continue;
+            }
+            grid[row - 1][col - 1] = 'X';
+            break;
+        }
+        printGrid(grid);
     }
 
     static void printGrid(char[][] grid) {
@@ -22,35 +50,5 @@ public class TicTacToe {
             System.out.println("| " + grid[r][0] + " " + grid[r][1] + " " + grid[r][2] + " |");
         }
         System.out.println("---------");
-    }
-
-    static String analyze(char[][] g) {
-        int xCount = 0;
-        int oCount = 0;
-        boolean hasEmpty = false;
-        for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 3; c++) {
-                if (g[r][c] == 'X') xCount++;
-                else if (g[r][c] == 'O') oCount++;
-                else hasEmpty = true;
-            }
-        }
-        boolean xWin = hasWinner(g, 'X');
-        boolean oWin = hasWinner(g, 'O');
-        if ((xWin && oWin) || Math.abs(xCount - oCount) >= 2) {
-            return "Impossible";
-        }
-        if (xWin) return "X wins";
-        if (oWin) return "O wins";
-        return hasEmpty ? "Game not finished" : "Draw";
-    }
-
-    static boolean hasWinner(char[][] g, char p) {
-        for (int i = 0; i < 3; i++) {
-            if (g[i][0] == p && g[i][1] == p && g[i][2] == p) return true;
-            if (g[0][i] == p && g[1][i] == p && g[2][i] == p) return true;
-        }
-        return (g[0][0] == p && g[1][1] == p && g[2][2] == p)
-                || (g[0][2] == p && g[1][1] == p && g[2][0] == p);
     }
 }
