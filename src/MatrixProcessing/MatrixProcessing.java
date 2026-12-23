@@ -121,21 +121,52 @@ public class MatrixProcessing {
             return det;
         }
 
-        void print() {
+        Matrix inverse() {
+            Double det = determinant();
+            if (det == null || Math.abs(det) < 1e-12) {
+                return null;
+            }
+            if (rows == 1) {
+                return new Matrix(new double[][]{{1.0 / det}});
+            }
+            double[][] cofactors = new double[rows][cols];
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < cols; j++) {
+                    double sign = ((i + j) % 2 == 0) ? 1.0 : -1.0;
+                    cofactors[i][j] = sign * minor(i, j).determinant();
+                }
+            }
+            return new Matrix(cofactors).transpose(1).scale(1.0 / det);
+        }
+
+        void print(boolean roundTwo) {
             System.out.println("The result is:");
             for (double[] row : data) {
                 StringBuilder line = new StringBuilder();
                 for (int j = 0; j < row.length; j++) {
                     if (j > 0) line.append(" ");
-                    double v = Math.abs(row[j]) < 1e-12 ? 0.0 : row[j];
-                    if (Math.abs(v - Math.rint(v)) < 1e-9) {
-                        line.append(Math.round(v));
-                    } else {
-                        line.append(v);
-                    }
+                    line.append(formatValue(row[j], roundTwo));
                 }
                 System.out.println(line);
             }
+        }
+
+        private String formatValue(double raw, boolean roundTwo) {
+            double v = Math.abs(raw) < 1e-12 ? 0.0 : raw;
+            if (Math.abs(v - Math.rint(v)) < 1e-9) {
+                return String.valueOf(Math.round(v));
+            }
+            if (!roundTwo) {
+                return String.valueOf(v);
+            }
+            double rounded = Math.round(v * 100.0) / 100.0;
+            if (Math.abs(rounded) < 1e-12) {
+                return "0";
+            }
+            if (Math.abs(rounded - Math.rint(rounded)) < 1e-9) {
+                return String.valueOf(Math.round(rounded));
+            }
+            return String.format(Locale.US, "%.2f", rounded);
         }
     }
 
@@ -147,6 +178,7 @@ public class MatrixProcessing {
             System.out.println("3. Multiply matrices");
             System.out.println("4. Transpose matrix");
             System.out.println("5. Calculate a determinant");
+            System.out.println("6. Inverse matrix");
             System.out.println("0. Exit");
             System.out.print("Your choice: ");
             int choice = scanner.nextInt();
@@ -159,19 +191,19 @@ public class MatrixProcessing {
                     Matrix b = readMatrix(scanner, "size of second matrix", "second matrix");
                     Matrix res = a.add(b);
                     if (res == null) System.out.println("The operation cannot be performed.");
-                    else res.print();
+                    else res.print(false);
                 }
                 case 2 -> {
                     Matrix a = readMatrix(scanner, "size of matrix", "matrix");
                     System.out.print("Enter constant: ");
-                    a.scale(scanner.nextDouble()).print();
+                    a.scale(scanner.nextDouble()).print(false);
                 }
                 case 3 -> {
                     Matrix a = readMatrix(scanner, "size of first matrix", "first matrix");
                     Matrix b = readMatrix(scanner, "size of second matrix", "second matrix");
                     Matrix res = a.multiply(b);
                     if (res == null) System.out.println("The operation cannot be performed.");
-                    else res.print();
+                    else res.print(false);
                 }
                 case 4 -> {
                     System.out.println("1. Main diagonal");
@@ -181,7 +213,7 @@ public class MatrixProcessing {
                     System.out.print("Your choice: ");
                     int mode = scanner.nextInt();
                     Matrix a = readMatrix(scanner, "matrix size", "matrix");
-                    a.transpose(mode).print();
+                    a.transpose(mode).print(false);
                 }
                 case 5 -> {
                     Matrix a = readMatrix(scanner, "matrix size", "matrix");
@@ -192,6 +224,12 @@ public class MatrixProcessing {
                         if (Math.abs(det - Math.rint(det)) < 1e-9) System.out.println(Math.round(det));
                         else System.out.println(det);
                     }
+                }
+                case 6 -> {
+                    Matrix a = readMatrix(scanner, "matrix size", "matrix");
+                    Matrix inv = a.inverse();
+                    if (inv == null) System.out.println("This matrix doesn't have an inverse.");
+                    else inv.print(true);
                 }
                 default -> { }
             }
