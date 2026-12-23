@@ -88,6 +88,39 @@ public class MatrixProcessing {
             return new Matrix(res);
         }
 
+        Matrix minor(int skipRow, int skipCol) {
+            double[][] res = new double[rows - 1][cols - 1];
+            int r = 0;
+            for (int i = 0; i < rows; i++) {
+                if (i == skipRow) continue;
+                int c = 0;
+                for (int j = 0; j < cols; j++) {
+                    if (j == skipCol) continue;
+                    res[r][c++] = data[i][j];
+                }
+                r++;
+            }
+            return new Matrix(res);
+        }
+
+        Double determinant() {
+            if (rows != cols) {
+                return null;
+            }
+            if (rows == 1) {
+                return data[0][0];
+            }
+            if (rows == 2) {
+                return data[0][0] * data[1][1] - data[0][1] * data[1][0];
+            }
+            double det = 0;
+            for (int j = 0; j < cols; j++) {
+                double sign = (j % 2 == 0) ? 1.0 : -1.0;
+                det += sign * data[0][j] * minor(0, j).determinant();
+            }
+            return det;
+        }
+
         void print() {
             System.out.println("The result is:");
             for (double[] row : data) {
@@ -113,6 +146,7 @@ public class MatrixProcessing {
             System.out.println("2. Multiply matrix by a constant");
             System.out.println("3. Multiply matrices");
             System.out.println("4. Transpose matrix");
+            System.out.println("5. Calculate a determinant");
             System.out.println("0. Exit");
             System.out.print("Your choice: ");
             int choice = scanner.nextInt();
@@ -148,6 +182,16 @@ public class MatrixProcessing {
                     int mode = scanner.nextInt();
                     Matrix a = readMatrix(scanner, "matrix size", "matrix");
                     a.transpose(mode).print();
+                }
+                case 5 -> {
+                    Matrix a = readMatrix(scanner, "matrix size", "matrix");
+                    Double det = a.determinant();
+                    if (det == null) System.out.println("The operation cannot be performed.");
+                    else {
+                        System.out.println("The result is:");
+                        if (Math.abs(det - Math.rint(det)) < 1e-9) System.out.println(Math.round(det));
+                        else System.out.println(det);
+                    }
                 }
                 default -> { }
             }
