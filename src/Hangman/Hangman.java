@@ -11,9 +11,10 @@ public class Hangman {
         char[] hidden = new char[secret.length()];
         Arrays.fill(hidden, '-');
         Scanner scanner = new Scanner(System.in);
+        int lives = 8;
 
         System.out.println("HANGMAN");
-        for (int tries = 0; tries < 8; tries++) {
+        while (lives > 0) {
             System.out.println();
             System.out.println(new String(hidden));
             System.out.print("Input a letter: ");
@@ -22,20 +23,30 @@ public class Hangman {
                 continue;
             }
             char letter = input.charAt(0);
-            boolean found = false;
+            boolean inWord = secret.indexOf(letter) >= 0;
+            boolean opened = false;
             for (int i = 0; i < secret.length(); i++) {
-                if (secret.charAt(i) == letter) {
+                if (secret.charAt(i) == letter && hidden[i] == '-') {
                     hidden[i] = letter;
-                    found = true;
+                    opened = true;
                 }
             }
-            if (!found) {
+            if (!inWord) {
                 System.out.println("That letter doesn't appear in the word");
+                lives--;
+            } else if (!opened) {
+                System.out.println("No improvements");
+                lives--;
+            }
+            if (new String(hidden).equals(secret)) {
+                System.out.println();
+                System.out.println(secret);
+                System.out.println("You guessed the word!");
+                System.out.println("You survived!");
+                return;
             }
         }
 
-        System.out.println();
-        System.out.println("Thanks for playing!");
-        System.out.println("We'll see how well you did in the next stage");
+        System.out.println("You lost!");
     }
 }
