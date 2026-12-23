@@ -3,17 +3,81 @@ package TicTacToe;
 import java.util.Scanner;
 
 public class TicTacToe {
-    public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        System.out.print("Enter cells: ");
-        String cells = scanner.nextLine();
-        char[][] grid = new char[3][3];
-        for (int i = 0; i < 9; i++) {
-            char ch = cells.charAt(i);
-            grid[i / 3][i % 3] = ch == '_' ? ' ' : ch;
+    private static class Board {
+        private final char[][] cells = new char[3][3];
+
+        Board() {
+            for (int r = 0; r < 3; r++) {
+                for (int c = 0; c < 3; c++) {
+                    cells[r][c] = ' ';
+                }
+            }
         }
 
-        printGrid(grid);
+        boolean isFree(int row, int col) {
+            return cells[row][col] == ' ';
+        }
+
+        void place(int row, int col, char mark) {
+            cells[row][col] = mark;
+        }
+
+        boolean hasWinner(char mark) {
+            for (int i = 0; i < 3; i++) {
+                if (cells[i][0] == mark && cells[i][1] == mark && cells[i][2] == mark) {
+                    return true;
+                }
+                if (cells[0][i] == mark && cells[1][i] == mark && cells[2][i] == mark) {
+                    return true;
+                }
+            }
+            return (cells[0][0] == mark && cells[1][1] == mark && cells[2][2] == mark)
+                    || (cells[0][2] == mark && cells[1][1] == mark && cells[2][0] == mark);
+        }
+
+        boolean isFull() {
+            for (int r = 0; r < 3; r++) {
+                for (int c = 0; c < 3; c++) {
+                    if (cells[r][c] == ' ') {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        void print() {
+            System.out.println("---------");
+            for (int r = 0; r < 3; r++) {
+                System.out.println("| " + cells[r][0] + " " + cells[r][1] + " " + cells[r][2] + " |");
+            }
+            System.out.println("---------");
+        }
+    }
+
+    private final Board board = new Board();
+    private char currentPlayer = 'X';
+
+    public void run(Scanner scanner) {
+        board.print();
+        while (true) {
+            int[] move = readMove(scanner);
+            board.place(move[0], move[1], currentPlayer);
+            board.print();
+
+            if (board.hasWinner(currentPlayer)) {
+                System.out.println(currentPlayer + " wins");
+                break;
+            }
+            if (board.isFull()) {
+                System.out.println("Draw");
+                break;
+            }
+            currentPlayer = currentPlayer == 'X' ? 'O' : 'X';
+        }
+    }
+
+    private int[] readMove(Scanner scanner) {
         while (true) {
             System.out.print("Enter the coordinates: ");
             String[] parts = scanner.nextLine().trim().split("\\s+");
@@ -34,21 +98,16 @@ public class TicTacToe {
                 System.out.println("Coordinates should be from 1 to 3!");
                 continue;
             }
-            if (grid[row - 1][col - 1] != ' ') {
+            if (!board.isFree(row - 1, col - 1)) {
                 System.out.println("This cell is occupied! Choose another one!");
                 continue;
             }
-            grid[row - 1][col - 1] = 'X';
-            break;
+            return new int[]{row - 1, col - 1};
         }
-        printGrid(grid);
     }
 
-    static void printGrid(char[][] grid) {
-        System.out.println("---------");
-        for (int r = 0; r < 3; r++) {
-            System.out.println("| " + grid[r][0] + " " + grid[r][1] + " " + grid[r][2] + " |");
-        }
-        System.out.println("---------");
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        new TicTacToe().run(scanner);
     }
 }
